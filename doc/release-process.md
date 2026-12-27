@@ -138,7 +138,7 @@ Build output expected:
 
 Add other gitian builders keys to your gpg keyring, and/or refresh keys.
 
-    gpg --import scc/contrib/gitian-keys/*.pgp
+    gpg --import <builder-key>.pgp
     gpg --refresh-keys
 
 Verify the signatures

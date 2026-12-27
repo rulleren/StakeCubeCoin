@@ -5,9 +5,6 @@ Repository Tools
 Specific tools for developers working on this repository.
 Contains the script `github-merge.py` for merging GitHub pull requests securely and signing them using GPG.
 
-### [Verify-Commits](/contrib/verify-commits) ###
-Tool to verify that every merge commit was signed by a developer using the above `github-merge.py` script.
-
 ### [Linearize](/contrib/linearize) ###
 Construct a linear, no-fork, best version of the blockchain.
 
@@ -27,9 +24,6 @@ for Debian-based Linux systems. If you compile sccd/scc-qt yourself, there are s
 ### [Gitian-descriptors](/contrib/gitian-descriptors) ###
 Notes on getting Gitian builds up and running using KVM.
 
-### [Gitian-keys](/contrib/gitian-keys)
-PGP keys used for signing SCC Core [Gitian release](/doc/release-process.md) results.
-
 ### [MacDeploy](/contrib/macdeploy) ###
 Scripts and notes for Mac builds.
 
@@ -41,6 +35,3 @@ Test and Verify Tools
 
 ### [TestGen](/contrib/testgen) ###
 Utilities to generate test vectors for the data-driven SCC tests.
-
-### [Verify Binaries](/contrib/verifybinaries) ###
-This script attempts to download and verify the signature file SHA256SUMS.asc from bitcoin.org.
