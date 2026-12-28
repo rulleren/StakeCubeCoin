@@ -12,8 +12,6 @@
 
 #include <math.h>
 
-arith_uint256 bnProofOfWorkProgPowLimit(~arith_uint256(0) >> 28);
-
 unsigned int static KimotoGravityWell(const CBlockIndex* pindexLast, const Consensus::Params& params) {
     const CBlockIndex *BlockLastSolved = pindexLast;
     const CBlockIndex *BlockReading = pindexLast;

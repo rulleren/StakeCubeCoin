@@ -14,13 +14,6 @@
 #include <streams.h>
 #include <tinyformat.h>
 
-uint256 CBlockHeader::GetHashFull(uint256& mix_hash) const {
-    if (IsProgPow()) {
-        return GetProgPowHashFull(mix_hash);
-    }
-    return GetHash();
-}
-
 uint256 CBlockHeader::GetPoWHash(int nHeight) const
 {
     uint256 powHash;
@@ -42,10 +35,6 @@ bool CBlockHeader::IsProgPow() const {
     // In case if nTime == SCC_GEN_TIME we're being called from CChainParams() constructor and
     // it is not possible to get Params()
     return (nTime > SCC_GEN_TIME && nTime >= Params().GetConsensus().nPPSwitchTime);
-}
-
-bool CBlockHeader::IsFirstProgPow() const {
-    return (IsProgPow() && nTime <= (Params().GetConsensus().nPPSwitchTime + 432000)); //5 days
 }
 
 CProgPowHeader CBlockHeader::GetProgPowHeader() const {
