@@ -48,17 +48,6 @@ struct SaltedHasherBase
     SaltedHasherBase();
 };
 
-/* Allows each instance of unordered maps/sest to have their own salt */
-template<typename T, typename S>
-struct SaltedHasher
-{
-    S s;
-    std::size_t operator()(const T& v) const
-    {
-        return SaltedHasherImpl<T>::CalcHash(v, s.k0, s.k1);
-    }
-};
-
 /* Allows to use a static salt for all instances. The salt is a random value set at startup
  * (through static initialization)
  */

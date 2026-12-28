@@ -2585,7 +2585,6 @@ void static UpdateTip(const CBlockIndex *pindexNew, const CChainParams& chainPar
     }
 
     std::string warningMessages;
-    int nUpgraded = 0;
 
     if (!::ChainstateActive().IsInitialBlockDownload())
     {

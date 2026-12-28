@@ -51,8 +51,6 @@ protected:
     bool fValid{false};
     mutable uint256 cachedHash;
 
-    inline constexpr size_t GetSerSize() const { return SerSize; }
-
 public:
     static constexpr size_t SerSize = _SerSize;
 
@@ -447,11 +445,7 @@ using BLSPublicKeyVector = std::vector<CBLSPublicKey>;
 using BLSSecretKeyVector = std::vector<CBLSSecretKey>;
 using BLSSignatureVector = std::vector<CBLSSignature>;
 
-using BLSIdVectorPtr = std::shared_ptr<BLSIdVector>;
 using BLSVerificationVectorPtr = std::shared_ptr<BLSVerificationVector>;
-using BLSPublicKeyVectorPtr = std::shared_ptr<BLSPublicKeyVector>;
-using BLSSecretKeyVectorPtr = std::shared_ptr<BLSSecretKeyVector>;
-using BLSSignatureVectorPtr = std::shared_ptr<BLSSignatureVector>;
 
 bool BLSInit();
 
