@@ -192,8 +192,5 @@ public:
 };
 
 fs::path BDBDataFile(const fs::path& path);
-fs::path SQLiteDataFile(const fs::path& path);
-bool IsBDBFile(const fs::path& path);
-bool IsSQLiteFile(const fs::path& path);
 
 #endif // BITCOIN_WALLET_DB_H
