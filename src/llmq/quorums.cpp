@@ -23,7 +23,6 @@
 
 #include <cxxtimer.hpp>
 
-#include <util/underlying.h>
 
 namespace llmq
 {
@@ -325,20 +324,6 @@ CQuorumPtr CQuorumManager::BuildQuorumFromCommitment(const Consensus::LLMQType l
         // sessions if the shares would be calculated on-demand
         StartCachePopulatorThread(quorum);
     }
-
-/*
-//LogPrintf("map QuorumsCache size: %zu\n", mapQuorumsCache.at(llmqType).size());
-//LogPrintf("Memory Usage %s\n", GetMemoryUsage());
-
-size_t totalMem = 0;
-mapQuorumsCache[llmqType].for_each([&](const uint256& key, const std::shared_ptr<llmq::CQuorum>& quorum) {
-    if (quorum) {
-        totalMem += quorum->GetMemoryUsage();
-    }
-});
-
-//LogPrintf("Quorum cache memory usage for LLMQ %d: %zu bytes\n", ToUnderlying(llmqType), totalMem);
-*/
 
     mapQuorumsCache[llmqType].insert(quorumHash, quorum);
 
