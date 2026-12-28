@@ -4611,6 +4611,8 @@ bool CChainState::LoadChainTip(const CChainParams& chainparams)
         return false;
     }
     m_chain.SetTip(pindex);
+    // UpdateTip() is not called here, so set the cached height for getblockcount.
+    GETBLOCKCOUNT_BUFFER.store(pindex->nHeight, std::memory_order_relaxed);
     PruneBlockIndexCandidates();
 
     tip = m_chain.Tip();
