@@ -42,7 +42,6 @@ static const CRPCConvertParam vRPCConvertParams[] =
     { "sendtoaddress", 7, "conf_target" },
     { "settxfee", 0, "amount" },
     { "burn", 0, "amount" },
-    { "burn", 1, "data" },
     { "getreceivedbyaddress", 1, "minconf" },
     { "getreceivedbyaddress", 2, "addlocked" },
     { "getreceivedbylabel", 1, "minconf" },
