@@ -180,9 +180,6 @@ private:
      */
     bool SporkValueIsActive(SporkId nSporkID, int64_t& nActiveValueRet) const EXCLUSIVE_LOCKS_REQUIRED(cs);
 
-    int nNewSporkActHeight = 755040;
-    int nNewSporkLockHeight = 775200;
-
 public:
 
     CSporkManager() = default;
@@ -288,12 +285,6 @@ public:
     bool GetSporkByHash(const uint256& hash, CSporkMessage &sporkRet) const;
 
     /**
-     * ClearSporkAddresses is used to clear the spork listing due to a change.
-     * use wisely.
-     */
-    void ClearSporkAddresses();
-
-    /**
      * SetSporkAddress is used to set a public key ID which will be used to
      * verify spork signatures.
      *
@@ -319,19 +310,6 @@ public:
      * address in the set of valid spork signers (see SetSporkAddress).
      */
     bool SetPrivKey(const std::string& strPrivKey);
-
-    /**
-     * CheckSporkPubkeyIDs is used to check the pubkeys for spork signers
-     * match the expected.  Will update the list if there is mismatching.
-     *
-     * This will return true if there are no mismatches.
-     */
-    bool CheckSporkPubkeyIDs();
-
-    /* Gets height the new sporks should become active. */
-    int getNewSporkActHeight() { return nNewSporkActHeight; };
-    /* Gets height the new sporks should lock. Used for ban control. */
-    int getNewSporkLockHeight() { return nNewSporkLockHeight; };
 
     /**
      * ToString returns the string representation of the SporkManager.
