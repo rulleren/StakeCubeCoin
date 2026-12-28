@@ -63,7 +63,6 @@ ThresholdState AbstractThresholdConditionChecker::GetStateFor(const CBlockIndex*
     assert(cache.count(pindexPrev));
     ThresholdState state = cache[pindexPrev];
 
-//    int nStartHeight{std::numeric_limits<int>::max()};
     int nStartHeight = calculateStartHeight(pindexPrev, state, nPeriod, cache);
 
     // Now walk forward and compute the state of descendants of pindexPrev
@@ -116,7 +115,6 @@ ThresholdState AbstractThresholdConditionChecker::GetStateFor(const CBlockIndex*
             }
             case ThresholdState::LOCKED_IN: {
                 // Always progresses into ACTIVE.
-//                stateNext = ThresholdState::ACTIVE;
                 if (pindexPrev->nHeight + 1 >= min_activation_height) {
                     stateNext = ThresholdState::ACTIVE;
                 }
@@ -260,23 +258,6 @@ uint32_t VersionBitsMask(const Consensus::Params& params, Consensus::DeploymentP
 {
     return VersionBitsConditionChecker(pos).Mask(params);
 }
-
-static const VersionBitsConditionChecker checker_CSV(Consensus::DEPLOYMENT_CSV);
-static const VersionBitsConditionChecker checker_DIP0001(Consensus::DEPLOYMENT_DIP0001);
-static const VersionBitsConditionChecker checker_BIP147(Consensus::DEPLOYMENT_BIP147);
-static const VersionBitsConditionChecker checker_DIP0003(Consensus::DEPLOYMENT_DIP0003);
-static const VersionBitsConditionChecker checker_DIP0008(Consensus::DEPLOYMENT_DIP0008);
-static const VersionBitsConditionChecker checker_DIP0020(Consensus::DEPLOYMENT_DIP0020);
-static const VersionBitsConditionChecker checker_GOV_FEE(Consensus::DEPLOYMENT_GOV_FEE);
-
-const std::vector<const AbstractThresholdConditionChecker*> versionbitsCheckers = {
-    &checker_DIP0001,
-    &checker_BIP147,
-    &checker_DIP0003,
-    &checker_DIP0008,
-    &checker_DIP0020,
-    &checker_GOV_FEE,
-};
 
 void VersionBitsCache::Clear()
 {
