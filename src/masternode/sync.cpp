@@ -13,6 +13,8 @@
 #include <validation.h>
 #include <util/translation.h>
 
+#include <algorithm>
+
 class CMasternodeSync;
 CMasternodeSync masternodeSync;
 
@@ -147,6 +149,11 @@ void CMasternodeSync::ProcessTick(CConnman& connman)
     LogPrint(BCLog::MNSYNC, "CMasternodeSync::ProcessTick -- nTick %d nCurrentAsset %d nTriedPeerCount %d nSyncProgress %f\n", nTick, nCurrentAsset, nTriedPeerCount, nSyncProgress);
     uiInterface.NotifyAdditionalDataSyncProgressChanged(nSyncProgress);
 
+    // Peers that occupy one of our regular outbound slots, counted like in ThreadOpenConnections
+    size_t nOutbound = std::count_if(vNodesCopy.begin(), vNodesCopy.end(), [](const CNode* pnode) {
+        return !pnode->fInbound && !pnode->m_masternode_connection && !pnode->m_manual_connection;
+    });
+
     for (auto& pnode : vNodesCopy)
     {
         CNetMsgMaker msgMaker(pnode->GetSendVersion());
@@ -178,10 +185,14 @@ void CMasternodeSync::ProcessTick(CConnman& connman)
                 LogPrintf("CMasternodeSync::ProcessTick -- skipping mnsync restrictions for peer=%d\n", pnode->GetId());
             }
 
-            if(netfulfilledman.HasFulfilledRequest(pnode->addr, "full-sync")) {
-                // We already fully synced from this node recently,
+            if (!pnode->fInbound && nOutbound >= connman.GetMaxOutboundNodeCount() &&
+                netfulfilledman.HasFulfilledRequest(pnode->addr, "full-sync")) {
+                // We already fully synced from this node recently and all outbound slots are taken,
                 // disconnect to free this connection slot for another peer.
+                // Keep the peer while there are free slots: on a small network we would otherwise
+                // drop every reachable node when restarting shortly after a sync.
                 pnode->fDisconnect = true;
+                --nOutbound;
                 LogPrintf("CMasternodeSync::ProcessTick -- disconnecting from recently synced peer=%d\n", pnode->GetId());
                 continue;
             }
