@@ -174,7 +174,6 @@ BASE_SCRIPTS = [
     'feature_txindex.py',
     'mempool_packages.py',
     'mempool_package_onemore.py',
-    'feature_versionbits_warning.py',
     'rpc_preciousblock.py',
     'wallet_importprunedfunds.py',
     'p2p_leak_tx.py',

@@ -821,6 +821,5 @@ inline bool IsBlockPruned(const CBlockIndex* pblockindex)
 }
 
 void DoWarning(const std::string& strWarning);
-void AppendWarning(std::string& res, const std::string& warn);
 
 #endif // BITCOIN_VALIDATION_H

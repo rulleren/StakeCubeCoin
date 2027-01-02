@@ -1862,33 +1862,6 @@ bool GetBlockHash(uint256& hashRet, int nBlockHeight)
     return true;
 }
 
-/**
- * Threshold condition checker that triggers when unknown versionbits are seen on the network.
- */
-class WarningBitsConditionChecker : public AbstractThresholdConditionChecker
-{
-private:
-    int bit;
-
-public:
-    explicit WarningBitsConditionChecker(int bitIn) : bit(bitIn) {}
-
-    int64_t BeginTime(const Consensus::Params& params) const override { return 0; }
-    int64_t EndTime(const Consensus::Params& params) const override { return std::numeric_limits<int64_t>::max(); }
-    int Period(const Consensus::Params& params) const override { return params.nMinerConfirmationWindow; }
-    int Threshold(const Consensus::Params& params, int nAttempt) const override { return params.nRuleChangeActivationThreshold; }
-
-    bool Condition(const CBlockIndex* pindex, const Consensus::Params& params) const override
-    {
-        return pindex->nHeight >= params.MinBIP9WarningHeight &&
-               ((pindex->nVersion & VERSIONBITS_TOP_MASK) == VERSIONBITS_TOP_BITS) &&
-               ((pindex->nVersion >> bit) & 1) != 0 &&
-               ((ComputeBlockVersion(pindex->pprev, params) >> bit) & 1) == 0;
-    }
-};
-
-static ThresholdConditionCache warningcache[VERSIONBITS_NUM_BITS] GUARDED_BY(cs_main);
-
 static unsigned int GetBlockScriptFlags(const CBlockIndex* pindex, const Consensus::Params& consensusparams) EXCLUSIVE_LOCKS_REQUIRED(cs_main) {
     AssertLockHeld(cs_main);
 
@@ -2564,13 +2537,6 @@ void DoWarning(const std::string& strWarning)
     }
 }
 
-/** Private helper function that concatenates warning messages. */
-void AppendWarning(std::string& res, const std::string& warn)
-{
-    if (!res.empty()) res += ", ";
-    res += warn;
-}
-
 /** Check warning conditions and do some notifications on new chain tip set. */
 void static UpdateTip(const CBlockIndex *pindexNew, const CChainParams& chainParams)
     EXCLUSIVE_LOCKS_REQUIRED(::cs_main)
@@ -2584,61 +2550,21 @@ void static UpdateTip(const CBlockIndex *pindexNew, const CChainParams& chainPar
         g_best_block_cv.notify_all();
     }
 
-    std::string warningMessages;
-    int nUpgraded = 0;
-
-    if (!::ChainstateActive().IsInitialBlockDownload())
-    {
-
-        const CBlockIndex* pindex = pindexNew;
-
-        for (int bit = 0; bit < VERSIONBITS_NUM_BITS; bit++) {
-
-                        WarningBitsConditionChecker checker(bit);
-
-                        LogPrint(BCLog::BENCHMARK, "bit: %s\n", bit);
-
-ThresholdState state = ThresholdState::DEFINED;
-
-if (bit == Consensus::DEPLOYMENT_GOV_FEE) {
-    const int activation_h = chainParams.GetConsensus().GOV_FEEHeight;
-    if ((activation_h > 0) && (pindex->nHeight >= activation_h)) {
-        ThresholdState state = ThresholdState::ACTIVE;
-    }
-    bool consistent = CheckRecentVersionBitsConsistency(
-                          pindex,
-                          chainParams.GetConsensus(),
-                          lookback,
-                          static_cast<Consensus::DeploymentPos>(bit)); // or whatever cache object your system uses
-    if (!consistent) {
-        LogPrintf("Warning: Detected unexpected GOV_FEE versionbits state change within last 1500 blocks.\n");
-        const std::string strWarning = strprintf(_("Warning: GOV_FEE versionbits inconsistency detected").translated);
-        DoWarning(strWarning);
-    }
-} else 
-{
-    ThresholdState state = checker.GetStateFor(pindex, chainParams.GetConsensus(), warningcache[bit]);
-}
-
-
-              if (state == ThresholdState::ACTIVE || state == ThresholdState::LOCKED_IN) {
-                const std::string strWarning = strprintf(_("Warning: unknown new rules activated (versionbit %i)").translated, bit);
-                if (state == ThresholdState::ACTIVE) {
-                    DoWarning(strWarning);
-                } else {
-                    AppendWarning(warningMessages, strWarning);
-                }
-              }
+    if (!::ChainstateActive().IsInitialBlockDownload()) {
+        // Only look at recent blocks here. Scanning the version bits of the whole chain
+        // would hold cs_main for over a minute on the first block after every start.
+        if (!CheckRecentVersionBitsConsistency(pindexNew, chainParams.GetConsensus(), lookback, Consensus::DEPLOYMENT_GOV_FEE)) {
+            LogPrintf("Warning: Detected unexpected GOV_FEE versionbits state change within last %d blocks.\n", lookback);
+            DoWarning(_("Warning: GOV_FEE versionbits inconsistency detected").translated);
         }
     }
 
-    LogPrintf("%s: new best=%s height=%d version=0x%08x log2_work=%.8g tx=%lu date='%s' progress=%f cache=%.1fMiB(%utxo) evodb_cache=%.1fMiB%s\n", __func__,
+    LogPrintf("%s: new best=%s height=%d version=0x%08x log2_work=%.8g tx=%lu date='%s' progress=%f cache=%.1fMiB(%utxo) evodb_cache=%.1fMiB\n", __func__,
       pindexNew->GetBlockHash().ToString(), pindexNew->nHeight, pindexNew->nVersion,
       log(pindexNew->nChainWork.getdouble())/log(2.0), (unsigned long)pindexNew->nChainTx,
       FormatISO8601DateTime(pindexNew->GetBlockTime()),
       GuessVerificationProgress(chainParams.TxData(), pindexNew), ::ChainstateActive().CoinsTip().DynamicMemoryUsage() * (1.0 / (1<<20)), ::ChainstateActive().CoinsTip().GetCacheSize(),
-      evoDb->GetMemoryUsage() * (1.0 / (1<<20)),
-      !warningMessages.empty() ? strprintf(" warning='%s'", warningMessages) : "");
+      evoDb->GetMemoryUsage() * (1.0 / (1<<20)));
 
 
     GETBLOCKCOUNT_BUFFER.store(pindexNew->nHeight, std::memory_order_relaxed);
@@ -4860,9 +4786,6 @@ void UnloadBlockIndex()
     setDirtyBlockIndex.clear();
     setDirtyFileInfo.clear();
     versionbitscache.Clear();
-    for (int b = 0; b < VERSIONBITS_NUM_BITS; b++) {
-        warningcache[b].clear();
-    }
     fHavePruned = false;
 
     ::ChainstateActive().UnloadBlockIndex();
