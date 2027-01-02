@@ -13,7 +13,8 @@ define $(package)_set_vars
 $(package)_build_opts=CC="$($(package)_cc)"
 $(package)_build_opts_darwin=LIBTOOL="$($(package)_libtool)"
 $(package)_build_env+=CFLAGS="$($(package)_cflags) $($(package)_cppflags)" AR="$($(package)_ar)"
-CMAKEBIN=$(host_prefix)/bin/cmake
+$(package)_config_opts=-DUPNPC_BUILD_STATIC=ON -DUPNPC_BUILD_SHARED=OFF
+$(package)_config_opts+=-DUPNPC_BUILD_TESTS=OFF -DUPNPC_BUILD_SAMPLE=OFF
 endef
 
 define $(package)_preprocess_cmds
@@ -23,7 +24,7 @@ endef
 #  patch -p1 < $($(package)_patch_dir)/dont_use_wingen.patch
 
 define $(package)_config_cmds
-   $(CMAKEBIN) -S .. -B .
+  PATH="$(host_prefix)/bin:$(PATH)" $($(package)_cmake) -S .. -B .
 endef
 
 define $(package)_build_cmds
@@ -32,6 +33,6 @@ endef
 
 define $(package)_stage_cmds
 	mkdir -p $($(package)_staging_prefix_dir)/include/miniupnpc $($(package)_staging_prefix_dir)/lib &&\
-	install *.h $($(package)_staging_prefix_dir)/include/miniupnpc &&\
+	install ../include/*.h *.h $($(package)_staging_prefix_dir)/include/miniupnpc &&\
 	install libminiupnpc.a $($(package)_staging_prefix_dir)/lib
 endef

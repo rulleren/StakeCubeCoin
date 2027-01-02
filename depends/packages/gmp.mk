@@ -10,7 +10,9 @@ $(package)_config_opts += --disable-shared --enable-cxx --enable-fat
 $(package)_cflags_aarch64 += -march=armv8-a
 $(package)_cflags_armv7l += -march=armv7-a
 $(package)_cflags_x86_64 += -march=x86-64
+ifeq ($(host_os),darwin)
 LDFLAGS=$(LDFLAGS) -fuse-ld=ld64
+endif
 endef
 
 define $(package)_preprocess_cmds

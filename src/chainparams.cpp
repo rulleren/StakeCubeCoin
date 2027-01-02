@@ -292,6 +292,7 @@ public:
         // This is fine at runtime as we'll fall back to using them as a oneshot if they don't support the
         // service bits we want, but we should get them updated to support all service bits wanted by any
         // release ASAP to avoid it where possible.
+        vSeeds.emplace_back("seed.friendsofstakecube.net");
         vSeeds.emplace_back("seed1.stakecube.net");
         vSeeds.emplace_back("seed2.stakecube.net");
         vSeeds.emplace_back("dns.scc.tips");
@@ -300,13 +301,6 @@ public:
         vSeeds.emplace_back("n3.stakecube.net");
         vSeeds.emplace_back("n2.scc.tips");
         vSeeds.emplace_back("n3.scc.tips");
-        vSeeds.emplace_back("207.180.210.172");
-        vSeeds.emplace_back("207.180.200.238");
-        vSeeds.emplace_back("167.86.103.116");
-        vSeeds.emplace_back("167.86.110.26");
-        vSeeds.emplace_back("173.249.60.78");
-        vSeeds.emplace_back("167.86.89.31");
-        vSeeds.emplace_back("173.249.51.179");
 
         // StakeCubeCoin addresses start with 's'
         base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1,125);
