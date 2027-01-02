@@ -10,16 +10,14 @@ define $(package)_set_vars
    $(package)_build_opts_mingw32=CPPFLAGS=-DNATPMP_STATICLIB
    $(package)_build_opts_darwin=LIBTOOL="$($(package)_libtool)"
    $(package)_build_env+=CFLAGS="$($(package)_cflags) $($(package)_cppflags)" AR="$($(package)_ar)"
-   CMAKEBIN=$(host_prefix)/bin/cmake
 endef
 
 define $(package)_config_cmds
-   $(CMAKEBIN) -S . -B build
+  PATH="$(host_prefix)/bin:$(PATH)" $($(package)_cmake) -S . -B build
 endef
 
 define $(package)_build_cmds
-   cd build && \
-  $(MAKE)
+  $(MAKE) -C build natpmp
 endef
 
 define $(package)_stage_cmds
